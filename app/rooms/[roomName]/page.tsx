@@ -2,6 +2,7 @@ import * as React from 'react';
 import { PageClientImpl } from './PageClientImpl';
 import { isVideoCodec } from '@/lib/types';
 import { getLiveKitURL } from '@/lib/getLiveKitURL';
+import { isSignedRoomName } from '@/lib/room-signature';
 
 export default async function Page({
   params,
@@ -18,6 +19,19 @@ export default async function Page({
 }) {
   const _params = await params;
   const _searchParams = await searchParams;
+  if (!isSignedRoomName(_params.roomName)) {
+    return (
+      <main data-lk-theme="default" style={{ height: '100%' }}>
+        <div style={{ display: 'grid', placeItems: 'center', height: '100%', padding: '1rem' }}>
+          <p style={{ textAlign: 'center' }}>
+            Такой комнаты нет. Попросите новую ссылку.
+            <br />
+            This room does not exist. Ask for a new link.
+          </p>
+        </div>
+      </main>
+    );
+  }
   const codec =
     typeof _searchParams.codec === 'string' && isVideoCodec(_searchParams.codec)
       ? _searchParams.codec

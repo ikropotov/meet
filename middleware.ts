@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Basic auth for the whole site. Caddy runs as a layer-4 proxy here, so it cannot do this.
-// If MEET_USER or MEET_PASSWORD is not set, the site refuses all requests.
+// Basic auth for the pages that create rooms. Caddy runs as a layer-4 proxy here, so it
+// cannot do this. Room pages and the token endpoint are open: they accept only room names
+// that the server signed (see lib/room-signature.ts), so a guest needs only the link.
+// If MEET_USER or MEET_PASSWORD is not set, the protected pages refuse all requests.
 export function middleware(request: NextRequest) {
   const user = process.env.MEET_USER;
   const password = process.env.MEET_PASSWORD;
@@ -21,4 +23,4 @@ export function middleware(request: NextRequest) {
   });
 }
 
-export const config = { matcher: '/:path*' };
+export const config = { matcher: ['/', '/custom/:path*', '/api/create-room'] };

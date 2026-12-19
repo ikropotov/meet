@@ -56,13 +56,10 @@ export function PageClientImpl(props: {
     undefined,
   );
 
-  // DNS and TLS state is cached by the browser, not the Room, so warming up on a separate Room
-  // speeds up the conference Room's connect.
-  React.useEffect(() => {
-    if (props.serverUrl) {
-      new Room().prepareConnection(props.serverUrl);
-    }
-  }, [props.serverUrl]);
+  // Upstream warms up the connection here with `new Room().prepareConnection(serverUrl)`.
+  // Removed on purpose: it opens one more TLS connection to the LiveKit host per visitor,
+  // and a burst of parallel TLS connections from one address gets all TLS to this server
+  // dropped for some minutes.
 
   const handlePreJoinSubmit = React.useCallback(async (values: LocalUserChoices) => {
     setPreJoinChoices(values);
@@ -233,7 +230,7 @@ function VideoConferenceComponent(props: {
   const lowPowerMode = useLowCPUOptimizer(room);
 
   const router = useRouter();
-  const handleOnLeave = React.useCallback(() => router.push('/'), [router]);
+  const handleOnLeave = React.useCallback(() => router.push('/left'), [router]);
   const handleError = React.useCallback((error: Error) => {
     console.error(error);
     alert(`Encountered an unexpected error, check the console logs for details: ${error.message}`);
