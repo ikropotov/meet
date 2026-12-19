@@ -43,7 +43,7 @@ function Tabs(props: React.PropsWithChildren<{}>) {
 
 function DemoMeetingTab(props: { label: string }) {
   const router = useRouter();
-  const [e2ee, setE2ee] = useState(false);
+  const [e2ee, setE2ee] = useState(true);
   const [sharedPassphrase, setSharedPassphrase] = useState(randomString(64));
   const startMeeting = () => {
     if (e2ee) {

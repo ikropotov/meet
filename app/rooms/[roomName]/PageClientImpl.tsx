@@ -78,6 +78,25 @@ export function PageClientImpl(props: {
   }, []);
   const handlePreJoinError = React.useCallback((e: any) => console.error(e), []);
 
+  // Private server: a room link without a passphrase after '#' has no E2EE. Refuse it.
+  const [hasPassphrase, setHasPassphrase] = React.useState<boolean | undefined>(undefined);
+  React.useEffect(() => {
+    setHasPassphrase(window.location.hash.length > 1);
+  }, []);
+  if (hasPassphrase === false) {
+    return (
+      <main data-lk-theme="default" style={{ height: '100%' }}>
+        <div style={{ display: 'grid', placeItems: 'center', height: '100%', padding: '1rem' }}>
+          <p style={{ textAlign: 'center' }}>
+            В ссылке нет ключа шифрования. Попросите полную ссылку.
+            <br />
+            This link has no encryption key. Ask for the full link.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main data-lk-theme="default" style={{ height: '100%' }}>
       {connectionDetails === undefined || preJoinChoices === undefined ? (
